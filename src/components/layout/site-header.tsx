@@ -63,6 +63,25 @@ function isColumnActive(pathname: string, column: StorefrontNavColumn) {
   return column.items.some((item) => pathMatchesSection(pathname, item.href));
 }
 
+/** 同一菜单内可能有父子前缀重叠（如 /solutions 与 /solutions/v-clamp），只高亮最具体的一项。 */
+function activeMenuItemIds(
+  pathname: string,
+  searchParams: URLSearchParams,
+  items: StorefrontNavColumn['items'],
+) {
+  const matched = items
+    .map((item) => {
+      if (!pathMatchesHref(pathname, searchParams, item.href)) return null;
+      const { pathOnly, query } = splitHref(item.href);
+      return { id: item.id, pathLength: pathOnly.length, hasQuery: Boolean(query) };
+    })
+    .filter((entry): entry is { id: string; pathLength: number; hasQuery: boolean } => entry !== null);
+
+  if (!matched.length) return new Set<string>();
+  matched.sort((a, b) => b.pathLength - a.pathLength || Number(b.hasQuery) - Number(a.hasQuery));
+  return new Set([matched[0].id]);
+}
+
 export function SiteHeader({
   overlay,
   dark = false,
@@ -104,6 +123,7 @@ export function SiteHeader({
             const active = isColumnActive(pathname, column);
             const columnHref = column.href?.trim() ?? '';
             const hasItems = column.items.length > 0;
+            const activeItemIds = activeMenuItemIds(pathname, searchParams, column.items);
             const triggerClass = ['nav-dropdown-trigger', active ? 'active' : ''].filter(Boolean).join(' ');
 
             const triggerInner = (
@@ -137,7 +157,7 @@ export function SiteHeader({
                         <Link
                           key={item.id}
                           href={item.href}
-                          className={pathMatchesHref(pathname, searchParams, item.href) ? 'active' : undefined}
+                          className={activeItemIds.has(item.id) ? 'active' : undefined}
                           role="menuitem"
                         >
                           {item.name}

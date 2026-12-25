@@ -3951,6 +3951,9 @@
     .page-article-list .cat-btn:hover{ border-color: var(--accent); color: var(--accent); }
     .page-article-list .cat-btn.active{ background: var(--fg); color: #fff; border-color: var(--fg); }
     .page-article-list .cat-count{ font-family: var(--font-mono); font-size: 11px; color: var(--meta); margin-left: 4px; }
+    /* Board sub-list: keep breathing room below the hero when the filter bar is hidden */
+    .page-article-list .insights-category-body{ padding-top: var(--space-12); }
+    @media (max-width: 960px) { .page-article-list .insights-category-body{ padding-top: var(--space-8); } }
 
     /* 鈹€鈹€鈹€ Featured 鈹€鈹€鈹€ */
     .page-article-list .featured{ display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--space-12); align-items: center; margin-bottom: var(--space-16); padding-bottom: var(--space-16); border-bottom: 1px solid var(--border); }

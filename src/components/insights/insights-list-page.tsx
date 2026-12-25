@@ -10,6 +10,7 @@ import {
 } from '@/lib/insights';
 import type { CtaBlock } from '@/lib/storefront-types';
 import type {
+  StorefrontInsightBoardCount,
   StorefrontInsightListItem,
   StorefrontInsightRelatedItem,
   StorefrontInsightsBoardCountsResponse,
@@ -32,6 +33,7 @@ type InsightsListPageProps = {
   boardCounts: StorefrontInsightsBoardCountsResponse;
   randomItems: StorefrontInsightRelatedItem[];
   category?: string | null;
+  activeBoard?: StorefrontInsightBoardCount | null;
   page: number;
   insightsHero: InsightsHero;
   heroBoard: StorefrontListHeroBoard;
@@ -39,14 +41,22 @@ type InsightsListPageProps = {
   insightsCta: CtaBlock;
 };
 
-function InsightsHeroText({ insightsHero }: { insightsHero: InsightsHero }) {
+function InsightsHeroText({
+  insightsHero,
+  title,
+  lead,
+}: {
+  insightsHero: InsightsHero;
+  title: string;
+  lead?: string;
+}) {
   return (
     <div className="page-title insights-list-hero-title">
       <div className="pt-eyebrow eyebrow">{insightsHero.eyebrow}</div>
       <h1>
-        {insightsHero.titleLine1}
+        {title}
       </h1>
-      <p>{insightsHero.lead}</p>
+      {lead ? <p>{lead}</p> : null}
     </div>
   );
 }
@@ -189,6 +199,7 @@ export function InsightsListPage({
   boardCounts,
   randomItems,
   category,
+  activeBoard,
   page,
   insightsHero,
   heroBoard,
@@ -204,34 +215,48 @@ export function InsightsListPage({
       <div className="breadcrumb container">
         <Link href="/">{listCopy.breadcrumbHome}</Link>
         <span>/</span>
-        <span style={{ color: 'var(--fg)' }}>{listCopy.breadcrumbCurrent}</span>
+        {activeBoard ? (
+          <>
+            <Link href="/insights">{listCopy.breadcrumbCurrent}</Link>
+            <span>/</span>
+            <span style={{ color: 'var(--fg)' }}>{activeBoard.name}</span>
+          </>
+        ) : (
+          <span style={{ color: 'var(--fg)' }}>{listCopy.breadcrumbCurrent}</span>
+        )}
       </div>
 
       <ListPageHero
         board={heroBoard}
         className="insights-list-split-hero"
       >
-        <InsightsHeroText insightsHero={insightsHero} />
+        <InsightsHeroText
+          insightsHero={insightsHero}
+          title={activeBoard?.name ?? insightsHero.titleLine1}
+          lead={activeBoard ? activeBoard.description || undefined : insightsHero.lead}
+        />
       </ListPageHero>
 
-      <div className="container">
-        <div className="cat-filter">
-          <Link
-            href={insightsListHref()}
-            className={`cat-btn${!category ? ' active' : ''}`}
-          >
-            {listCopy.allLabel} <span className="cat-count">{boardCounts.total}</span>
-          </Link>
-          {boardCounts.boards.map((board) => (
+      <div className={`container${activeBoard ? ' insights-category-body' : ''}`}>
+        {!activeBoard ? (
+          <div className="cat-filter">
             <Link
-              key={board.boardKey}
-              href={insightsListHref({ category: board.boardKey })}
-              className={`cat-btn${category === board.boardKey ? ' active' : ''}`}
+              href={insightsListHref()}
+              className={`cat-btn${!category ? ' active' : ''}`}
             >
-              {board.name} <span className="cat-count">{board.count}</span>
+              {listCopy.allLabel} <span className="cat-count">{boardCounts.total}</span>
             </Link>
-          ))}
-        </div>
+            {boardCounts.boards.map((board) => (
+              <Link
+                key={board.boardKey}
+                href={insightsListHref({ category: board.boardKey })}
+                className={`cat-btn${category === board.boardKey ? ' active' : ''}`}
+              >
+                {board.name} <span className="cat-count">{board.count}</span>
+              </Link>
+            ))}
+          </div>
+        ) : null}
 
         {featured ? <FeaturedCard item={featured} featuredLabel={listCopy.featuredLabel} /> : null}
 

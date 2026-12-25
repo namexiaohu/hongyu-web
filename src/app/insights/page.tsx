@@ -46,6 +46,9 @@ export default async function Page({ searchParams }: PageProps) {
   ]);
 
   const companyName = resolveCompanyName(company, locale);
+  const activeBoard = category
+    ? boardCounts.boards.find((board) => board.boardKey === category) ?? null
+    : null;
 
   return (
     <InsightsListPage
@@ -53,6 +56,7 @@ export default async function Page({ searchParams }: PageProps) {
       boardCounts={boardCounts}
       randomItems={randomItems}
       category={category}
+      activeBoard={activeBoard}
       page={page}
       insightsHero={buildInsightsHero(t, companyName)}
       heroBoard={websiteConfig.listHeroBoards.insights}

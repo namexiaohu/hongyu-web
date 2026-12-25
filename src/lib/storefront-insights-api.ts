@@ -34,6 +34,7 @@ export type StorefrontInsightsListResponse = {
 export type StorefrontInsightBoardCount = {
   boardKey: string;
   name: string;
+  description: string;
   count: number;
 };
 
