@@ -62,7 +62,7 @@ export default async function Page({ searchParams }: PageProps) {
       heroBoard={websiteConfig.listHeroBoards.insights}
       listCopy={{
         breadcrumbHome: t('breadcrumb.home'),
-        breadcrumbCurrent: t('insights.metaTitle'),
+        breadcrumbCurrent: t('breadcrumb.insights'),
         allLabel: t('common.all'),
         featuredLabel: t('common.featured'),
         previousPage: t('common.previousPage'),
